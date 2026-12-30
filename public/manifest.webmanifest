@@ -1,0 +1,12 @@
+{
+  "name": "Pocketwise",
+  "short_name": "Pocketwise",
+  "description": "Personal finance: accounts, records, budgets, goals and debts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f3f8",
+  "theme_color": "#5b5bd6",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
