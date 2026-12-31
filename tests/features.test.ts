@@ -53,6 +53,16 @@ describe('stats', () => {
     expect(applyFilter(records, { types: ['income'], minAmount: 100000 }, ctx).map((r) => r.id)).toEqual(['5']);
     expect(applyFilter(records, { accountIds: ['kwd'] }, ctx).map((r) => r.id).sort()).toEqual(['4', '6']); // includes transfer into kwd
   });
+  it('filters by payment type', () => {
+    const mixed = [
+      ...records,
+      rec({ id: '9', type: 'expense', accountId: 'usd', amount: 100, date: '2026-12-15T09:00:00', paymentType: 'web' }),
+    ];
+    expect(applyFilter(mixed, { paymentTypes: ['web'] }, ctx).map((r) => r.id)).toEqual(['9']);
+    expect(applyFilter(mixed, { paymentTypes: ['cash'] }, ctx)).toHaveLength(records.length);
+    expect(applyFilter(mixed, { paymentTypes: ['cash', 'web'] }, ctx)).toHaveLength(mixed.length);
+    expect(applyFilter(mixed, { paymentTypes: ['voucher'] }, ctx)).toHaveLength(0);
+  });
   it('breaks expenses down by parent with children and direct amounts', () => {
     const r = applyFilter(records, { range: dec }, ctx);
     const b = categoryBreakdown(r, 'expense', ctx);

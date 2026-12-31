@@ -2,33 +2,74 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/*
+  Design tokens
+  - Typography: exactly four sizes (12 / 16 / 24 / 32). Hierarchy beyond that comes from weight and colour.
+  - Spacing: Tailwind's 4px unit, but only even steps are used, so every gap/padding/size is a multiple of 8px.
+*/
+@theme {
+  --text-*: initial;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+}
+
 :root {
-  --bg: #f2f3f8;
+  --bg: #eef0f8;
   --card: #ffffff;
-  --fg: #161a23;
-  --muted: #6b7280;
-  --border: #e4e7ef;
-  --soft: #eceef6;
-  --primary: #5b5bd6;
+  --fg: #12152b;
+  --muted: #5f6585;
+  --border: rgba(96, 104, 160, 0.16);
+  --soft: rgba(96, 104, 160, 0.1);
+  --primary: #5b4bf0;
   --primary-fg: #ffffff;
-  --income: #15803d;
-  --expense: #e11d48;
-  --warn: #d97706;
+  --income: #0b8f63;
+  --expense: #e0424a;
+  --warn: #c2680a;
+
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --shadow: 0 1px 2px rgba(18, 21, 43, 0.04), 0 8px 32px rgba(52, 56, 120, 0.1);
+  --glow: rgba(91, 75, 240, 0.28);
+
+  --ambient:
+    radial-gradient(48rem 32rem at 0% -8%, rgba(124, 108, 255, 0.32), transparent 62%),
+    radial-gradient(40rem 28rem at 105% 12%, rgba(56, 189, 248, 0.22), transparent 60%),
+    radial-gradient(44rem 30rem at 50% 108%, rgba(244, 114, 182, 0.16), transparent 62%);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0d1017;
-  --card: #171b26;
-  --fg: #eef0f6;
-  --muted: #9aa2b5;
-  --border: #272d3d;
-  --soft: #212738;
-  --primary: #8080f2;
-  --primary-fg: #0d1017;
-  --income: #34d399;
-  --expense: #fb7185;
+  --bg: #090b16;
+  --card: #151932;
+  --fg: #eef0fb;
+  --muted: #9ba2c8;
+  --border: rgba(255, 255, 255, 0.1);
+  --soft: rgba(255, 255, 255, 0.07);
+  --primary: #8b7dff;
+  --primary-fg: #0a0c18;
+  --income: #3ddc97;
+  --expense: #ff7a85;
   --warn: #fbbf24;
+
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(24, 28, 56, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 40px rgba(0, 0, 0, 0.35);
+  --glow: rgba(139, 125, 255, 0.3);
+
+  --ambient:
+    radial-gradient(48rem 32rem at 0% -8%, rgba(99, 82, 255, 0.34), transparent 62%),
+    radial-gradient(40rem 28rem at 105% 12%, rgba(20, 150, 200, 0.2), transparent 60%),
+    radial-gradient(44rem 30rem at 50% 108%, rgba(190, 70, 150, 0.16), transparent 62%);
   color-scheme: dark;
 }
 
@@ -44,25 +85,68 @@
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-warn: var(--warn);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-html, body { background: var(--bg); color: var(--fg); }
-body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+html { background: var(--bg); color: var(--fg); font-size: 16px; }
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient light: fixed, diffused, sits behind every screen. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ambient);
+  pointer-events: none;
+}
 
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 input, select, textarea { font: inherit; color: inherit; }
-input[type="date"], input[type="datetime-local"] { min-height: 2.75rem; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
+/* Layered glass: a soft translucent surface with a hairline border and an inner top highlight. */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.glass-strong {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+}
+/* Gentle lit-from-within glow for the single most important card on a screen. */
+.glow {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, transparent), transparent 62%);
+  box-shadow: var(--shadow), 0 24px 64px -24px var(--glow), inset 0 1px 0 var(--glass-highlight);
+}
+
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.anim-sheet { animation: sheet-up 0.18s ease-out; }
-.anim-fade { animation: fade-in 0.15s ease-out; }
-@media (prefers-reduced-motion: reduce) { .anim-sheet, .anim-fade { animation: none; } }
+.anim-sheet { animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.anim-fade { animation: fade-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .anim-sheet, .anim-fade { animation: none; } * { transition: none !important; } }
 
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--card); }
+  .glass-strong { background: var(--card); }
+}

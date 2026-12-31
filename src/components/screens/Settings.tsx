@@ -47,7 +47,7 @@ export function SettingsScreen() {
     <div>
       <SectionTitle>Account</SectionTitle>
       <Card className="flex items-center justify-between">
-        <div className="min-w-0"><p className="truncate font-semibold">{auth.user?.email ?? 'Local mode'}</p><p className="text-xs text-muted">{backendKind === 'firebase' ? 'Synced with Firebase' : 'Saved in this browser only'}</p></div>
+        <div className="min-w-0"><p className="truncate font-semibold">{auth.user?.email ?? 'Local mode'}</p><p className="text-caption text-muted">{backendKind === 'firebase' ? 'Synced with Firebase' : 'Saved in this browser only'}</p></div>
         {auth.mode === 'firebase' && <Button variant="soft" size="sm" onClick={() => auth.signOut()}>Sign out</Button>}
       </Card>
 
@@ -55,6 +55,12 @@ export function SettingsScreen() {
       <Card>
         <Field label="Main currency" hint="Totals and reports are shown in this currency.">
           <Select value={s.baseCurrency} onChange={(e) => actions.updateSettings({ baseCurrency: e.target.value })}>{CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code} – {c.name}</option>)}</Select>
+        </Field>
+        <Field label="Default account" hint="Preselected when you add a new record. “Last used” remembers your most recent account on this device.">
+          <Select value={s.defaultAccountId ?? ''} onChange={(e) => actions.updateSettings({ defaultAccountId: e.target.value || undefined })}>
+            <option value="">Last used</option>
+            {db.accounts.filter((a) => !a.archived).sort((a, b) => a.order - b.order).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
+          </Select>
         </Field>
         <Field label="Theme"><Segmented value={s.theme} onChange={(theme) => actions.updateSettings({ theme })} options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} /></Field>
         <Field label="Date format"><Select value={s.dateFormat} onChange={(e) => actions.updateSettings({ dateFormat: e.target.value as DateFormat })}><option value="dd/MM/yyyy">31/12/2026</option><option value="MM/dd/yyyy">12/31/2026</option><option value="yyyy-MM-dd">2026-12-31</option></Select></Field>
@@ -66,15 +72,15 @@ export function SettingsScreen() {
 
       <SectionTitle>Exchange rates</SectionTitle>
       <Card>
-        <p className="mb-3 text-xs text-muted">Used for totals across currencies. {s.ratesUpdatedAt ? `Live rates updated ${new Date(s.ratesUpdatedAt).toLocaleDateString()}.` : 'Built-in approximate rates are used until you refresh or edit them.'}</p>
-        <Button variant="outline" className="mb-3 w-full" onClick={refreshRates} disabled={refreshing}>{refreshing ? 'Updating…' : 'Update from the internet'}</Button>
+        <p className="mb-4 text-caption text-muted">Used for totals across currencies. {s.ratesUpdatedAt ? `Live rates updated ${new Date(s.ratesUpdatedAt).toLocaleDateString()}.` : 'Built-in approximate rates are used until you refresh or edit them.'}</p>
+        <Button variant="outline" className="mb-4 w-full" onClick={refreshRates} disabled={refreshing}>{refreshing ? 'Updating…' : 'Update from the internet'}</Button>
         {foreign.map((c) => (
-          <div key={c} className="flex items-center justify-between border-t border-line py-2 text-sm"><span>1 {s.baseCurrency} = </span><span className="tabular font-semibold">{(rateOf(c, s.rates) / rateOf(s.baseCurrency, s.rates)).toPrecision(5)} {c}</span></div>
+          <div key={c} className="flex items-center justify-between border-t border-line py-2 text-body"><span>1 {s.baseCurrency} = </span><span className="tabular font-semibold">{(rateOf(c, s.rates) / rateOf(s.baseCurrency, s.rates)).toPrecision(5)} {c}</span></div>
         ))}
-        <div className="mt-3 grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+        <div className="mt-4 grid grid-cols-[1fr_1fr_auto] items-end gap-2">
           <Field label="Currency"><Select value={rateCode} onChange={(e) => setRateCode(e.target.value)}><option value="">Select</option>{CURRENCIES.filter((c) => c.code !== 'USD').map((c) => <option key={c.code}>{c.code}</option>)}</Select></Field>
           <Field label="Per 1 USD"><Input inputMode="decimal" value={rateVal} placeholder={rateCode ? String(CURRENCY_MAP[rateCode]?.perUsd) : ''} onChange={(e) => setRateVal(e.target.value)} /></Field>
-          <Button className="mb-3.5" onClick={setRate}>Set</Button>
+          <Button className="mb-4" onClick={setRate}>Set</Button>
         </div>
       </Card>
 

@@ -4,8 +4,9 @@ import {
   ButtonHTMLAttributes, createContext, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes,
   useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
 } from 'react';
-import { X } from 'lucide-react';
-import { EMOJIS, PALETTE } from '@/lib/defaults';
+import { Check, X } from 'lucide-react';
+import { PALETTE } from '@/lib/defaults';
+import { AppIcon, ICON_KEYS } from './icons';
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ');
 
@@ -13,11 +14,11 @@ export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Bool
 
 type Variant = 'primary' | 'soft' | 'ghost' | 'danger' | 'outline';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-fg hover:opacity-90',
-  soft: 'bg-soft text-fg hover:opacity-80',
+  primary: 'bg-primary text-primary-fg shadow-[0_8px_24px_-8px_var(--glow)] hover:brightness-110',
+  soft: 'bg-soft text-fg hover:bg-line',
   ghost: 'text-primary hover:bg-soft',
-  danger: 'bg-expense text-white hover:opacity-90',
-  outline: 'border border-line text-fg hover:bg-soft',
+  danger: 'bg-expense text-white hover:brightness-110',
+  outline: 'glass text-fg hover:bg-soft',
 };
 
 export function Button({
@@ -28,8 +29,8 @@ export function Button({
       type="button"
       {...p}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:opacity-50',
-        size === 'sm' ? 'px-3 py-1.5 text-sm' : size === 'lg' ? 'px-5 py-3.5 text-base' : 'px-4 py-2.5 text-sm',
+        'inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition duration-200 active:scale-[0.98] disabled:opacity-50',
+        size === 'sm' ? 'h-8 px-4 text-caption' : size === 'lg' ? 'h-14 px-8 text-body' : 'h-12 px-6 text-body',
         VARIANTS[variant], className,
       )}
     />
@@ -43,7 +44,7 @@ export function IconButton({ label, className, ...p }: ButtonHTMLAttributes<HTML
       aria-label={label}
       title={label}
       {...p}
-      className={cx('inline-flex h-10 w-10 items-center justify-center rounded-full text-fg transition hover:bg-soft disabled:opacity-40', className)}
+      className={cx('inline-flex h-10 w-10 items-center justify-center rounded-full text-fg transition duration-200 hover:bg-soft active:scale-95 disabled:opacity-40', className)}
     />
   );
 }
@@ -51,24 +52,24 @@ export function IconButton({ label, className, ...p }: ButtonHTMLAttributes<HTML
 // ---------- surfaces ----------
 
 export function Card({ className, children, ...p }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
-  return <div {...p} className={cx('rounded-2xl border border-line bg-card p-4 shadow-sm', className)}>{children}</div>;
+  return <div {...p} className={cx('glass rounded-3xl p-4', className)}>{children}</div>;
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className="mb-2 mt-5 flex items-center justify-between px-1">
-      <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{children}</h2>
+    <div className={cx('mb-2 mt-8 flex items-center justify-between px-2', className)}>
+      <h2 className="text-body font-bold">{children}</h2>
       {action}
     </div>
   );
 }
 
-export function Empty({ icon = '🗒️', title, hint, action }: { icon?: string; title: string; hint?: string; action?: ReactNode }) {
+export function Empty({ icon = 'archive', title, hint, action }: { icon?: string; title: string; hint?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-      <div className="text-4xl" aria-hidden>{icon}</div>
-      <p className="font-semibold">{title}</p>
-      {hint && <p className="max-w-xs text-sm text-muted">{hint}</p>}
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary"><AppIcon name={icon} size={32} /></span>
+      <p className="mt-2 text-body font-bold">{title}</p>
+      {hint && <p className="max-w-xs text-caption text-muted">{hint}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -77,14 +78,14 @@ export function Empty({ icon = '🗒️', title, hint, action }: { icon?: string
 export function ProgressBar({ pct, color, marker }: { pct: number; color: string; marker?: number }) {
   const w = Math.max(0, Math.min(100, pct));
   return (
-    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full transition-all" style={{ width: `${w}%`, background: color }} />
-      {marker !== undefined && <div className="absolute top-0 h-full w-0.5 bg-fg/50" style={{ left: `${Math.min(100, Math.max(0, marker))}%` }} />}
+    <div className="relative h-2 w-full overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full rounded-full transition-all duration-500" style={{ width: `${w}%`, background: color }} />
+      {marker !== undefined && <div className="absolute top-0 h-full w-0.5 bg-fg/40" style={{ left: `${Math.min(100, Math.max(0, marker))}%` }} />}
     </div>
   );
 }
 
-// ---------- sheet ----------
+// ---------- sheet (bottom sheet on phones, centered dialog on larger screens) ----------
 
 export function Sheet({
   open, onClose, title, children, footer, tall,
@@ -103,18 +104,22 @@ export function Sheet({
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="presentation">
-      <div className="anim-fade absolute inset-0 bg-black/50" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-8" role="presentation">
+      <div className="anim-fade absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <div
         role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className={cx('anim-sheet relative flex w-full max-w-md flex-col rounded-t-3xl bg-bg shadow-2xl', tall ? 'h-[94dvh]' : 'max-h-[92dvh]')}
+        className={cx(
+          'glass-strong anim-sheet relative flex w-full max-w-md flex-col rounded-t-[32px] md:rounded-[32px]',
+          tall ? 'h-[94dvh] md:h-[88dvh]' : 'max-h-[92dvh] md:max-h-[88dvh]',
+        )}
       >
-        <div className="flex items-center justify-between px-4 pb-1 pt-3">
-          <h2 id={titleId} className="text-lg font-bold">{title}</h2>
-          <IconButton label="Close" onClick={onClose}><X size={20} /></IconButton>
+        <div className="mx-auto mt-2 h-2 w-8 rounded-full bg-line md:hidden" aria-hidden />
+        <div className="flex items-center justify-between px-6 pb-2 pt-4">
+          <h2 id={titleId} className="text-title font-bold">{title}</h2>
+          <IconButton label="Close" onClick={onClose} className="bg-soft"><X size={24} /></IconButton>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2">{children}</div>
-        {footer && <div className="border-t border-line bg-bg px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 pt-2">{children}</div>
+        {footer && <div className="border-t border-line px-6 pb-[max(env(safe-area-inset-bottom),1rem)] pt-4">{footer}</div>}
       </div>
     </div>
   );
@@ -122,16 +127,16 @@ export function Sheet({
 
 // ---------- form controls ----------
 
-const inputCls = 'w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-base outline-none transition focus:border-primary placeholder:text-muted/70';
+const inputCls = 'w-full h-12 rounded-2xl border border-line bg-card/60 px-4 text-body outline-none transition duration-200 focus:border-primary focus:ring-4 focus:ring-primary/15 placeholder:text-muted/70';
 
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
   const id = useId();
   return (
-    <div className="mb-3.5">
-      <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-muted">{label}</label>
+    <div className="mb-4">
+      <label htmlFor={id} className="mb-2 block px-2 text-caption font-semibold text-muted">{label}</label>
       <FieldIdContext.Provider value={id}>{children}</FieldIdContext.Provider>
-      {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
-      {error && <p role="alert" className="mt-1 text-xs font-medium text-expense">{error}</p>}
+      {hint && !error && <p className="mt-2 px-2 text-caption text-muted">{hint}</p>}
+      {error && <p role="alert" className="mt-2 px-2 text-caption font-medium text-expense">{error}</p>}
     </div>
   );
 }
@@ -143,7 +148,7 @@ export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
 }
 export function Textarea(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const id = useContext(FieldIdContext);
-  return <textarea id={id} rows={2} {...p} className={cx(inputCls, 'resize-none', p.className)} />;
+  return <textarea id={id} rows={2} {...p} className={cx(inputCls, 'h-auto resize-none py-4', p.className)} />;
 }
 export function Select(p: SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useContext(FieldIdContext);
@@ -154,11 +159,11 @@ export function Segmented<T extends string>({
   value, options, onChange, className,
 }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div role="tablist" className={cx('flex rounded-xl bg-soft p-1', className)}>
+    <div role="tablist" className={cx('flex rounded-2xl bg-soft p-2', className)}>
       {options.map((o) => (
         <button
           key={o.value} type="button" role="tab" aria-selected={o.value === value} onClick={() => onChange(o.value)}
-          className={cx('flex-1 rounded-lg px-2 py-2 text-sm font-semibold transition', o.value === value ? 'bg-card text-fg shadow-sm' : 'text-muted')}
+          className={cx('h-8 flex-1 rounded-xl px-2 text-caption font-semibold transition duration-200', o.value === value ? 'glass-strong text-fg' : 'text-muted')}
         >
           {o.label}
         </button>
@@ -171,14 +176,14 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
   return (
     <button
       type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-      className="mb-3.5 flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-card px-3.5 py-3 text-left"
+      className="glass mb-4 flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left"
     >
-      <span>
-        <span className="block text-sm font-semibold">{label}</span>
-        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      <span className="min-w-0">
+        <span className="block text-body font-semibold">{label}</span>
+        {hint && <span className="block text-caption text-muted">{hint}</span>}
       </span>
-      <span className={cx('relative h-6 w-11 shrink-0 rounded-full transition', checked ? 'bg-primary' : 'bg-soft')}>
-        <span className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', checked ? 'left-[22px]' : 'left-0.5')} />
+      <span className={cx('relative h-8 w-14 shrink-0 rounded-full transition duration-200', checked ? 'bg-primary' : 'bg-soft')}>
+        <span className={cx('absolute top-2 h-6 w-6 rounded-full bg-white shadow transition-all duration-200', checked ? 'left-8' : 'left-2')} />
       </span>
     </button>
   );
@@ -190,47 +195,41 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (v: 
       {PALETTE.map((c) => (
         <button
           key={c} type="button" role="radio" aria-checked={c === value} aria-label={c} onClick={() => onChange(c)}
-          className={cx('h-8 w-8 rounded-full border-2 transition', c === value ? 'border-fg scale-110' : 'border-transparent')}
+          className={cx('flex h-10 w-10 items-center justify-center rounded-full text-white transition duration-200', c === value && 'ring-2 ring-fg ring-offset-2 ring-offset-bg')}
           style={{ background: c }}
-        />
+        >{c === value && <Check size={16} strokeWidth={3} />}</button>
       ))}
     </div>
   );
 }
 
-export function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function IconPicker({ value, onChange, color = '#5b4bf0' }: { value: string; onChange: (v: string) => void; color?: string }) {
   return (
-    <div>
-      <div className="flex flex-wrap gap-1.5">
-        {EMOJIS.map((e) => (
-          <button
-            key={e} type="button" aria-label={`Icon ${e}`} aria-pressed={e === value} onClick={() => onChange(e)}
-            className={cx('flex h-9 w-9 items-center justify-center rounded-lg text-xl', e === value ? 'bg-primary/20 ring-2 ring-primary' : 'bg-soft')}
-          >{e}</button>
-        ))}
-      </div>
-      <input
-        aria-label="Custom emoji" placeholder="Or type any emoji" maxLength={8} value={EMOJIS.includes(value) ? '' : value}
-        onChange={(e) => onChange(e.target.value.trim() ? Array.from(e.target.value.trim()).slice(0, 2).join('') : value)}
-        className={cx(inputCls, 'mt-2 !py-2 text-sm')}
-      />
+    <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="Icon">
+      {ICON_KEYS.map((k) => (
+        <button
+          key={k} type="button" role="radio" aria-checked={k === value} aria-label={`Icon ${k}`} onClick={() => onChange(k)}
+          className={cx('flex h-12 items-center justify-center rounded-2xl transition duration-200', k === value ? 'text-white' : 'bg-soft text-muted hover:text-fg')}
+          style={k === value ? { background: color } : undefined}
+        ><AppIcon name={k} size={24} /></button>
+      ))}
     </div>
   );
 }
 
+/** Solid colored circle with a white icon. Sizes follow the 8px grid (32, 40, 48, 56). */
 export function Avatar({ icon, color, size = 40 }: { icon: string; color: string; size?: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full"
-      style={{ width: size, height: size, background: `${color}26`, fontSize: size * 0.5 }}
-      aria-hidden
-    >{icon}</span>
+      className="inline-flex shrink-0 items-center justify-center rounded-full text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+      style={{ width: size, height: size, background: color }}
+    ><AppIcon name={icon} size={size >= 56 ? 32 : size >= 40 ? 24 : 16} /></span>
   );
 }
 
 export function Chip({ children, color, onClick, active }: { children: ReactNode; color?: string; onClick?: () => void; active?: boolean }) {
-  const cls = cx('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold', active ? 'bg-primary text-primary-fg' : 'bg-soft text-fg');
-  const style = color && !active ? { background: `${color}26`, color } : undefined;
+  const cls = cx('inline-flex h-8 items-center gap-2 rounded-full px-4 text-caption font-semibold transition duration-200', active ? 'bg-primary text-primary-fg' : 'bg-soft text-fg');
+  const style = color && !active ? { background: `${color}22`, color } : undefined;
   return onClick
     ? <button type="button" onClick={onClick} className={cls} style={style} aria-pressed={active}>{children}</button>
     : <span className={cls} style={style}>{children}</span>;
@@ -257,14 +256,13 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           </div>
         }
       >
-        {state?.message && <p className="whitespace-pre-line pb-2 text-sm text-muted">{state.message}</p>}
+        {state?.message && <p className="whitespace-pre-line pb-2 text-body text-muted">{state.message}</p>}
       </Sheet>
     </ConfirmCtx.Provider>
   );
 }
 export const useConfirm = () => useContext(ConfirmCtx);
 
-/** Click-outside-free simple hook: stable boolean state with open/close helpers. */
 export function useDisclosure(initial = false) {
   const [open, setOpen] = useState(initial);
   return useMemo(() => ({ open, show: () => setOpen(true), hide: () => setOpen(false), set: setOpen }), [open]);

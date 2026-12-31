@@ -27,7 +27,7 @@ export function PlannedScreen({ nav }: { nav: Nav }) {
   return (
     <div>
       <SectionTitle>Upcoming (30 days)</SectionTitle>
-      {pending.length === 0 ? <Empty icon="📅" title="Nothing due" hint="Add rent, subscriptions, salary or any repeating payment." /> : (
+      {pending.length === 0 ? <Empty icon="flag" title="Nothing due" hint="Add rent, subscriptions, salary or any repeating payment." /> : (
         <ul className="space-y-2">
           {pending.map((x) => {
             const cur = ctx.accounts.get(x.planned.accountId)?.currency;
@@ -38,11 +38,11 @@ export function PlannedScreen({ nav }: { nav: Nav }) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate font-bold">{x.planned.name}</p>
-                      <p className={`text-xs ${x.status === 'overdue' ? 'font-semibold text-expense' : 'text-muted'}`}>{x.status === 'overdue' ? 'Overdue · ' : x.status === 'due' ? 'Today · ' : ''}{fmt.date(x.date)}</p>
+                      <p className={`text-caption ${x.status === 'overdue' ? 'font-semibold text-expense' : 'text-muted'}`}>{x.status === 'overdue' ? 'Overdue · ' : x.status === 'due' ? 'Today · ' : ''}{fmt.date(x.date)}</p>
                     </div>
                     <span className={`tabular font-bold ${x.planned.type === 'income' ? 'text-income' : x.planned.type === 'expense' ? 'text-expense' : ''}`}>{fmt.money(sign * x.planned.amount, cur)}</span>
                   </div>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-4 flex gap-2">
                     <Button size="sm" className="flex-1" onClick={() => actions.confirmOccurrence(x.planned.id, x.date) && notify('Recorded', 'success')}><Check size={16} /> Confirm</Button>
                     <Button size="sm" variant="soft" className="flex-1" onClick={() => actions.skipOccurrence(x.planned.id, x.date)}><SkipForward size={16} /> Skip</Button>
                   </div>
@@ -55,18 +55,18 @@ export function PlannedScreen({ nav }: { nav: Nav }) {
 
       <SectionTitle>All planned payments</SectionTitle>
       <Card className="divide-y divide-line p-0">
-        {db.planned.length === 0 && <p className="p-4 text-center text-sm text-muted">None yet.</p>}
+        {db.planned.length === 0 && <p className="p-4 text-center text-caption text-muted">None yet.</p>}
         {db.planned.map((p) => {
           const next = nextPending(p, today);
           return (
-            <button key={p.id} type="button" onClick={() => setEdit(p)} className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left">
-              <span className="min-w-0"><span className="block truncate font-semibold">{p.name}</span><span className="block text-xs text-muted">{describeRepeat(p)} · {next ? `next ${fmt.date(next)}` : 'finished'}</span></span>
+            <button key={p.id} type="button" onClick={() => setEdit(p)} className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left">
+              <span className="min-w-0"><span className="block truncate font-semibold">{p.name}</span><span className="block text-caption text-muted">{describeRepeat(p)} · {next ? `next ${fmt.date(next)}` : 'finished'}</span></span>
               <span className="tabular font-bold">{fmt.money(p.amount, ctx.accounts.get(p.accountId)?.currency)}</span>
             </button>
           );
         })}
       </Card>
-      <Button className="mt-4 w-full" variant="outline" onClick={() => setEdit('new')} disabled={db.accounts.length === 0}><Plus size={18} /> Add planned payment</Button>
+      <Button className="mt-4 w-full" variant="outline" onClick={() => setEdit('new')} disabled={db.accounts.length === 0}><Plus size={24} /> Add planned payment</Button>
 
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit === 'new' ? 'New planned payment' : 'Edit planned payment'} tall>
         {edit && <PlannedForm key={edit === 'new' ? 'new' : edit.id} value={edit} onClose={() => setEdit(null)} />}
@@ -124,7 +124,7 @@ function PlannedForm({ value, onClose }: { value: Planned | 'new'; onClose: () =
 
   return (
     <div>
-      <Segmented className="mb-3" value={type} onChange={setType} options={[{ value: 'expense', label: 'Expense' }, { value: 'income', label: 'Income' }, { value: 'transfer', label: 'Transfer' }]} />
+      <Segmented className="mb-4" value={type} onChange={setType} options={[{ value: 'expense', label: 'Expense' }, { value: 'income', label: 'Income' }, { value: 'transfer', label: 'Transfer' }]} />
       <Field label="Name"><Input value={name} maxLength={40} placeholder="e.g. Rent" onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Amount"><Input inputMode="decimal" value={amount} placeholder="0" onChange={(e) => setAmount(e.target.value)} /></Field>
       <Field label={type === 'transfer' ? 'From account' : 'Account'}><AccountField value={accountId} onChange={(a) => setAccountId(a.id)} /></Field>
@@ -132,7 +132,7 @@ function PlannedForm({ value, onClose }: { value: Planned | 'new'; onClose: () =
         ? <Field label="To account"><AccountField value={toAccountId} excludeId={accountId} onChange={(a) => setToAccountId(a.id)} /></Field>
         : <Field label="Category"><CategoryField kind={type === 'income' ? 'income' : 'expense'} value={categoryId} onChange={(c) => setCategoryId(c.id)} placeholder="Missing category" /></Field>}
       <Field label="First date"><Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} /></Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <Field label="Repeat"><Select value={unit} onChange={(e) => setUnit(e.target.value as RepeatUnit)}><option value="none">Never</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></Select></Field>
         {unit !== 'none' && <Field label="Every"><Input inputMode="numeric" value={every} onChange={(e) => setEvery(e.target.value)} /></Field>}
       </div>
@@ -147,7 +147,7 @@ function PlannedForm({ value, onClose }: { value: Planned | 'new'; onClose: () =
       <Field label="Note"><Input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} /></Field>
       <Field label="Labels"><LabelField values={labelIds} onChange={setLabelIds} /></Field>
       <Field label="Payment type"><Select value={paymentType} onChange={(e) => setPaymentType(e.target.value as PaymentType)}>{PAYMENT_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</Select></Field>
-      <div className="flex gap-2 pt-1">
+      <div className="flex gap-2 pt-2">
         {ex && <Button variant="soft" onClick={async () => { if (await confirm({ title: 'Delete planned payment?', message: 'Records already created from it are kept.', confirmLabel: 'Delete', danger: true }) && actions.deletePlanned(ex.id)) { notify('Deleted'); onClose(); } }}><span className="text-expense">Delete</span></Button>}
         <Button className="flex-1" size="lg" onClick={save}>Save</Button>
       </div>

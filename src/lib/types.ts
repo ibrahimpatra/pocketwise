@@ -164,6 +164,8 @@ export interface Settings {
   rates: Record<string, number>; // overrides: units of currency per 1 USD
   ratesUpdatedAt: string | null;
   onboarded: boolean;
+  /** Account preselected for new records. When unset, the last used account (per device) is used. */
+  defaultAccountId?: string;
 }
 
 export interface DB {

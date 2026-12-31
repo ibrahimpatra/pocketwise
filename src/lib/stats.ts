@@ -1,7 +1,7 @@
 import { balancesByAccount } from './balances';
 import { convertMinor, RateOverrides } from './convert';
 import { dayOf, eachDay, inRange, Range, addDaysStr, parseDay } from './dates';
-import { Account, Category, Label, MISSING_CATEGORY_ID, Rec, RecState, RecType, Settings } from './types';
+import { Account, Category, Label, MISSING_CATEGORY_ID, PaymentType, Rec, RecState, RecType, Settings } from './types';
 import { format } from 'date-fns';
 
 export interface Ctx {
@@ -54,6 +54,7 @@ export interface Filter {
   categoryIds?: string[];
   labelIds?: string[];
   states?: RecState[];
+  paymentTypes?: PaymentType[];
   text?: string;
   /** Inclusive bounds in base-currency minor units. */
   minAmount?: number;
@@ -70,6 +71,7 @@ export function applyFilter(recs: Rec[], f: Filter, ctx: Ctx): Rec[] {
     if (cats && !cats.has(r.categoryId ?? MISSING_CATEGORY_ID)) return false;
     if (f.labelIds?.length && !r.labelIds.some((l) => f.labelIds!.includes(l))) return false;
     if (f.states?.length && !f.states.includes(r.state)) return false;
+    if (f.paymentTypes?.length && !f.paymentTypes.includes(r.paymentType)) return false;
     if (f.minAmount !== undefined || f.maxAmount !== undefined) {
       const v = amountInBase(r, ctx);
       if (f.minAmount !== undefined && v < f.minAmount) return false;

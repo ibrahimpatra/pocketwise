@@ -11,7 +11,7 @@ import { Avatar, Button, Chip, cx, Input, Sheet } from './ui';
 // ---------- small display helpers ----------
 
 export function CatAvatar({ cat, size = 40 }: { cat?: Category | null; size?: number }) {
-  return <Avatar icon={cat?.icon ?? '❔'} color={cat?.color ?? '#8a8f98'} size={size} />;
+  return <Avatar icon={cat?.icon ?? 'help'} color={cat?.color ?? '#8a8f98'} size={size} />;
 }
 
 export function categoryName(cat: Category | undefined, all: Map<string, Category>): string {
@@ -27,11 +27,11 @@ export function PickerButton({
   return (
     <button
       type="button" onClick={onClick} disabled={disabled}
-      className="flex w-full items-center gap-3 rounded-xl border border-line bg-card px-3 py-2.5 text-left disabled:opacity-60"
+      className="flex w-full items-center gap-4 rounded-xl border border-line bg-card px-4 py-2 text-left disabled:opacity-60"
     >
       {icon}
-      <span className={cx('min-w-0 flex-1 truncate text-base', !label && 'text-muted')}>{label || placeholder}</span>
-      <ChevronDown size={18} className="shrink-0 text-muted" />
+      <span className={cx('min-w-0 flex-1 truncate text-body', !label && 'text-muted')}>{label || placeholder}</span>
+      <ChevronDown size={24} className="shrink-0 text-muted" />
     </button>
   );
 }
@@ -50,20 +50,20 @@ export function AccountSheet({
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      {list.length === 0 && <p className="py-6 text-center text-sm text-muted">No accounts available.</p>}
+      {list.length === 0 && <p className="py-6 text-center text-caption text-muted">No accounts available.</p>}
       <ul className="space-y-2">
         {list.map((a) => (
           <li key={a.id}>
             <button
               type="button" onClick={() => { onPick(a); onClose(); }}
-              className={cx('flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left', a.id === value ? 'border-primary' : 'border-line')}
+              className={cx('flex w-full items-center gap-4 rounded-xl border bg-card p-4 text-left', a.id === value ? 'border-primary' : 'border-line')}
             >
               <Avatar icon={a.icon} color={a.color} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{a.name}{a.archived ? ' (archived)' : ''}</span>
-                <span className="block text-xs text-muted">{a.currency}</span>
+                <span className="block text-caption text-muted">{a.currency}</span>
               </span>
-              {a.id === value && <Check size={18} className="text-primary" />}
+              {a.id === value && <Check size={24} className="text-primary" />}
             </button>
           </li>
         ))}
@@ -82,7 +82,7 @@ export function AccountField({
     <>
       <PickerButton
         placeholder={placeholder} label={acc ? `${acc.name} · ${acc.currency}` : undefined}
-        icon={acc ? <Avatar icon={acc.icon} color={acc.color} size={28} /> : undefined} onClick={() => setOpen(true)}
+        icon={acc ? <Avatar icon={acc.icon} color={acc.color} size={32} /> : undefined} onClick={() => setOpen(true)}
       />
       <AccountSheet open={open} onClose={() => setOpen(false)} value={value} onPick={onChange} excludeId={excludeId} includeArchived={includeArchived} />
     </>
@@ -120,22 +120,22 @@ export function CategorySheet({
   const row = (c: Category, indent: boolean) => (
     <button
       key={c.id} type="button" onClick={() => { onPick(c); onClose(); setQ(''); }}
-      className={cx('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left', indent && 'ml-6 w-[calc(100%-1.5rem)]', c.id === value ? 'bg-primary/15' : 'hover:bg-soft')}
+      className={cx('flex w-full items-center gap-4 rounded-xl px-4 py-2 text-left', indent && 'ml-6 w-[calc(100%-1.5rem)]', c.id === value ? 'bg-primary/15' : 'hover:bg-soft')}
     >
-      <CatAvatar cat={c} size={indent ? 32 : 38} />
+      <CatAvatar cat={c} size={indent ? 32 : 40} />
       <span className={cx('min-w-0 flex-1 truncate', !indent && 'font-semibold')}>{c.name}</span>
-      {c.id === value && <Check size={18} className="text-primary" />}
+      {c.id === value && <Check size={24} className="text-primary" />}
     </button>
   );
   return (
     <Sheet open={open} onClose={onClose} title="Choose category" tall>
-      <div className="relative mb-3">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-        <Input placeholder="Search categories" value={q} onChange={(e) => setQ(e.target.value)} className="!pl-9" />
+      <div className="relative mb-4">
+        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <Input placeholder="Search categories" value={q} onChange={(e) => setQ(e.target.value)} className="!pl-10" />
       </div>
-      {tree.length === 0 && <p className="py-6 text-center text-sm text-muted">No categories found.</p>}
+      {tree.length === 0 && <p className="py-6 text-center text-caption text-muted">No categories found.</p>}
       {tree.map((g) => (
-        <div key={g.parent.id} className="mb-1">
+        <div key={g.parent.id} className="mb-2">
           {row(g.parent, false)}
           {g.kids.map((k) => row(k, true))}
         </div>
@@ -154,7 +154,7 @@ export function CategoryField({
     <>
       <PickerButton
         placeholder={placeholder} label={cat ? categoryName(cat, ctx.categories) : undefined}
-        icon={cat ? <CatAvatar cat={cat} size={28} /> : undefined} onClick={() => setOpen(true)}
+        icon={cat ? <CatAvatar cat={cat} size={32} /> : undefined} onClick={() => setOpen(true)}
       />
       <CategorySheet open={open} onClose={() => setOpen(false)} kind={kind} value={value} onPick={onChange} />
     </>
@@ -174,25 +174,25 @@ export function CategoryMultiSheet({
       open={open} onClose={onClose} title="Categories" tall
       footer={<div className="flex gap-2"><Button variant="soft" className="flex-1" onClick={() => onChange([])}>Clear</Button><Button className="flex-1" onClick={onClose}>Done</Button></div>}
     >
-      <div className="relative mb-3">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-        <Input placeholder="Search categories" value={q} onChange={(e) => setQ(e.target.value)} className="!pl-9" />
+      <div className="relative mb-4">
+        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <Input placeholder="Search categories" value={q} onChange={(e) => setQ(e.target.value)} className="!pl-10" />
       </div>
       {tree.map((g) => {
         const parentOn = set.has(g.parent.id);
         return (
-          <div key={g.parent.id} className="mb-1">
-            <button type="button" onClick={() => toggle(g.parent.id)} aria-pressed={parentOn} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-soft">
-              <CatAvatar cat={g.parent} size={36} />
+          <div key={g.parent.id} className="mb-2">
+            <button type="button" onClick={() => toggle(g.parent.id)} aria-pressed={parentOn} className="flex w-full items-center gap-4 rounded-xl px-4 py-2 text-left hover:bg-soft">
+              <CatAvatar cat={g.parent} size={40} />
               <span className="min-w-0 flex-1 truncate font-semibold">{g.parent.name}</span>
               <Checkbox on={parentOn} />
             </button>
             {g.kids.map((k) => (
               <button
                 key={k.id} type="button" disabled={parentOn} onClick={() => toggle(k.id)} aria-pressed={parentOn || set.has(k.id)}
-                className="ml-6 flex w-[calc(100%-1.5rem)] items-center gap-3 rounded-xl px-3 py-1.5 text-left hover:bg-soft disabled:opacity-60"
+                className="ml-6 flex w-[calc(100%-1.5rem)] items-center gap-4 rounded-xl px-4 py-2 text-left hover:bg-soft disabled:opacity-60"
               >
-                <CatAvatar cat={k} size={30} />
+                <CatAvatar cat={k} size={32} />
                 <span className="min-w-0 flex-1 truncate">{k.name}</span>
                 <Checkbox on={parentOn || set.has(k.id)} />
               </button>
@@ -206,8 +206,8 @@ export function CategoryMultiSheet({
 
 export function Checkbox({ on }: { on: boolean }) {
   return (
-    <span className={cx('flex h-5 w-5 items-center justify-center rounded-md border-2', on ? 'border-primary bg-primary text-primary-fg' : 'border-line')}>
-      {on && <Check size={14} strokeWidth={3} />}
+    <span className={cx('flex h-6 w-6 items-center justify-center rounded-md border-2', on ? 'border-primary bg-primary text-primary-fg' : 'border-line')}>
+      {on && <Check size={16} strokeWidth={3} />}
     </span>
   );
 }
@@ -236,15 +236,15 @@ export function LabelSheet({
           placeholder="New label" value={name} maxLength={40} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
         />
-        <Button onClick={add} disabled={!name.trim()} aria-label="Add label"><Plus size={18} /></Button>
+        <Button onClick={add} disabled={!name.trim()} aria-label="Add label"><Plus size={24} /></Button>
       </div>
-      {labels.length === 0 && <p className="py-4 text-center text-sm text-muted">No labels yet. Type a name above to create one.</p>}
+      {labels.length === 0 && <p className="py-4 text-center text-caption text-muted">No labels yet. Type a name above to create one.</p>}
       <div className="flex flex-wrap gap-2">
         {labels.map((l) => (
           <button
             key={l.id} type="button" aria-pressed={set.has(l.id)}
             onClick={() => onChange(set.has(l.id) ? values.filter((v) => v !== l.id) : [...values, l.id])}
-            className={cx('rounded-full border-2 px-3 py-1.5 text-sm font-semibold')}
+            className={cx('rounded-full border-2 px-4 py-2 text-body font-semibold')}
             style={set.has(l.id) ? { background: l.color, borderColor: l.color, color: '#fff' } : { borderColor: `${l.color}66`, color: l.color }}
           >
             {l.name}
@@ -263,7 +263,7 @@ export function LabelField({ values, onChange }: { values: string[]; onChange: (
     <>
       <button
         type="button" onClick={() => setOpen(true)}
-        className="flex min-h-[2.75rem] w-full flex-wrap items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-2 text-left"
+        className="flex min-h-[2.75rem] w-full flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-4 py-2 text-left"
       >
         {chosen.length === 0 && <span className="text-muted">Add labels</span>}
         {chosen.map((l) => <Chip key={l.id} color={l.color}>{l.name}</Chip>)}

@@ -19,19 +19,19 @@ export function LabelsScreen({ nav }: { nav: Nav }) {
 
   return (
     <div>
-      {sorted.length === 0 && <Empty icon="🏷️" title="No labels" hint="Labels let you tag records across categories, like “trip” or “work”." />}
+      {sorted.length === 0 && <Empty icon="tag" title="No labels" hint="Labels let you tag records across categories, like “trip” or “work”." />}
       <Card className="divide-y divide-line p-0">
         {sorted.map((l) => (
           <div key={l.id} className="flex items-center gap-2 pr-2">
-            <button type="button" className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left" onClick={() => nav.openRecords({ labelId: l.id })}>
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-4 px-4 py-4 text-left" onClick={() => nav.openRecords({ labelId: l.id })}>
               <span className="h-4 w-4 rounded-full" style={{ background: l.color }} /><span className="truncate font-semibold">{l.name}</span>
-              <span className="ml-auto text-xs text-muted">{counts.get(l.id) ?? 0}</span>
+              <span className="ml-auto text-caption text-muted">{counts.get(l.id) ?? 0}</span>
             </button>
-            <button type="button" className="px-2 text-xs font-semibold text-primary" onClick={() => setEdit(l)}>Edit</button>
+            <button type="button" className="px-2 text-caption font-semibold text-primary" onClick={() => setEdit(l)}>Edit</button>
           </div>
         ))}
       </Card>
-      <Button className="mt-4 w-full" variant="outline" onClick={() => setEdit('new')}><Plus size={18} /> Add label</Button>
+      <Button className="mt-4 w-full" variant="outline" onClick={() => setEdit('new')}><Plus size={24} /> Add label</Button>
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit === 'new' ? 'New label' : 'Edit label'}>
         {edit && <LabelForm key={edit === 'new' ? 'new' : edit.id} value={edit} onClose={() => setEdit(null)} />}
       </Sheet>

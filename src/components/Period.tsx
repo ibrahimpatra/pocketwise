@@ -3,7 +3,7 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useStore } from '@/data/store';
-import { periodLabel, PeriodKind, PeriodSpec, periodRange, Range, shiftPeriod, todayStr } from '@/lib/dates';
+import { addDaysStr, periodLabel, PeriodKind, PeriodSpec, periodRange, Range, shiftPeriod, todayStr } from '@/lib/dates';
 import { Button, Field, IconButton, Input, Sheet } from './ui';
 
 interface PeriodApi {
@@ -45,6 +45,12 @@ const KINDS: { value: PeriodKind; label: string }[] = [
   { value: 'custom', label: 'Custom range' },
 ];
 
+const PRESETS: { label: string; days: number }[] = [
+  { label: 'Last 7 days', days: 7 },
+  { label: 'Last 30 days', days: 30 },
+  { label: 'Last 90 days', days: 90 },
+];
+
 export function PeriodBar() {
   const p = usePeriod();
   const [open, setOpen] = useState(false);
@@ -63,13 +69,21 @@ export function PeriodBar() {
     }
   };
 
+  const preset = (days: number) => {
+    const end = todayStr();
+    const start = addDaysStr(end, -(days - 1));
+    p.set({ kind: 'custom', anchor: start, from: start, to: end });
+    setFrom(start); setTo(end);
+    setOpen(false);
+  };
+
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-line bg-card px-1 py-1">
-      <IconButton label="Previous period" onClick={() => p.shift(-1)} disabled={!canShift}><ChevronLeft size={20} /></IconButton>
-      <button type="button" onClick={() => setOpen(true)} className="rounded-lg px-3 py-1.5 text-sm font-bold hover:bg-soft" aria-haspopup="dialog">
+    <div className="glass flex items-center justify-between rounded-2xl p-2">
+      <IconButton label="Previous period" onClick={() => p.shift(-1)} disabled={!canShift}><ChevronLeft size={24} /></IconButton>
+      <button type="button" onClick={() => setOpen(true)} className="h-10 rounded-xl px-4 text-body font-semibold transition duration-200 hover:bg-soft" aria-haspopup="dialog">
         {p.label}
       </button>
-      <IconButton label="Next period" onClick={() => p.shift(1)} disabled={!canShift}><ChevronRight size={20} /></IconButton>
+      <IconButton label="Next period" onClick={() => p.shift(1)} disabled={!canShift}><ChevronRight size={24} /></IconButton>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Time period" footer={p.spec.kind === 'custom' ? <Button className="w-full" onClick={() => setOpen(false)}>Done</Button> : undefined}>
         <div className="grid grid-cols-2 gap-2">
@@ -77,11 +91,15 @@ export function PeriodBar() {
             <Button key={k.value} variant={p.spec.kind === k.value ? 'primary' : 'soft'} onClick={() => pick(k.value)}>{k.label}</Button>
           ))}
         </div>
-        <div className="mt-2 flex gap-2">
-          <Button variant="outline" className="flex-1" onClick={() => { p.set({ kind: 'month', anchor: todayStr() }); setOpen(false); }}>Jump to today</Button>
+        <p className="mb-2 mt-6 px-2 text-caption font-semibold text-muted">Quick ranges</p>
+        <div className="grid grid-cols-3 gap-2">
+          {PRESETS.map((x) => <Button key={x.days} variant="outline" size="sm" onClick={() => preset(x.days)}>{x.label}</Button>)}
+        </div>
+        <div className="mt-2">
+          <Button variant="outline" className="w-full" onClick={() => { p.set({ kind: 'month', anchor: todayStr() }); setOpen(false); }}>Back to this month</Button>
         </div>
         {p.spec.kind === 'custom' && (
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-4">
             <Field label="From">
               <Input type="date" value={from} max={to} onChange={(e) => { setFrom(e.target.value); if (e.target.value) p.set({ kind: 'custom', anchor: e.target.value, from: e.target.value, to }); }} />
             </Field>

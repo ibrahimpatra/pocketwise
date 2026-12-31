@@ -58,31 +58,31 @@ export function DataScreen() {
     <div>
       <SectionTitle>Export</SectionTitle>
       <Card className="space-y-2">
-        <Button variant="outline" className="w-full" onClick={() => download(`pocketwise-records-${todayStr()}.csv`, '\uFEFF' + recordsToCSV(db), 'text/csv;charset=utf-8')}><Download size={18} /> Records as CSV</Button>
-        <Button variant="outline" className="w-full" onClick={() => download(`pocketwise-backup-${todayStr()}.json`, exportBackup(db), 'application/json')}><Download size={18} /> Full backup (JSON)</Button>
-        <p className="text-xs text-muted">The JSON backup contains everything: accounts, categories, budgets, goals, debts and settings.</p>
+        <Button variant="outline" className="w-full" onClick={() => download(`pocketwise-records-${todayStr()}.csv`, '\uFEFF' + recordsToCSV(db), 'text/csv;charset=utf-8')}><Download size={24} /> Records as CSV</Button>
+        <Button variant="outline" className="w-full" onClick={() => download(`pocketwise-backup-${todayStr()}.json`, exportBackup(db), 'application/json')}><Download size={24} /> Full backup (JSON)</Button>
+        <p className="text-caption text-muted">The JSON backup contains everything: accounts, categories, budgets, goals, debts and settings.</p>
       </Card>
 
       <SectionTitle>Import</SectionTitle>
       <Card className="space-y-2">
         <input ref={csvInput} type="file" accept=".csv,text/csv" hidden onChange={onCsv} />
         <input ref={jsonInput} type="file" accept=".json,application/json" hidden onChange={onJson} />
-        <Button variant="outline" className="w-full" onClick={() => csvInput.current?.click()}><Upload size={18} /> Import records from CSV</Button>
-        <Button variant="outline" className="w-full" onClick={() => jsonInput.current?.click()}><Upload size={18} /> Restore from backup</Button>
-        <p className="text-xs text-muted">CSV needs columns: date, account, amount. Optional: type, currency, category, payee, note, labels. Unknown accounts and labels are created. Use “.” as the decimal point for 3-decimal currencies.</p>
+        <Button variant="outline" className="w-full" onClick={() => csvInput.current?.click()}><Upload size={24} /> Import records from CSV</Button>
+        <Button variant="outline" className="w-full" onClick={() => jsonInput.current?.click()}><Upload size={24} /> Restore from backup</Button>
+        <p className="text-caption text-muted">CSV needs columns: date, account, amount. Optional: type, currency, category, payee, note, labels. Unknown accounts and labels are created. Use “.” as the decimal point for 3-decimal currencies.</p>
       </Card>
 
       {plan && (
         <Card className="mt-4">
           <h3 className="font-bold">Import preview</h3>
-          <ul className="mt-2 space-y-1 text-sm">
+          <ul className="mt-2 space-y-2 text-body">
             <li>{plan.records.length} records ready</li>
             {plan.newAccounts.length > 0 && <li>{plan.newAccounts.length} new account{plan.newAccounts.length > 1 ? 's' : ''}: {plan.newAccounts.map((a) => a.name).join(', ')}</li>}
             {plan.newLabels.length > 0 && <li>{plan.newLabels.length} new label{plan.newLabels.length > 1 ? 's' : ''}</li>}
             {plan.errors.length > 0 && <li className="font-semibold text-expense">{plan.errors.length} problem{plan.errors.length > 1 ? 's' : ''} (those rows are skipped)</li>}
           </ul>
-          {plan.errors.length > 0 && <ul className="mt-2 max-h-32 overflow-y-auto rounded-lg bg-soft p-2 text-xs">{plan.errors.slice(0, 50).map((e, i) => <li key={i}>{e}</li>)}</ul>}
-          <div className="mt-3 flex gap-2">
+          {plan.errors.length > 0 && <ul className="mt-2 max-h-32 overflow-y-auto rounded-lg bg-soft p-2 text-caption">{plan.errors.slice(0, 50).map((e, i) => <li key={i}>{e}</li>)}</ul>}
+          <div className="mt-4 flex gap-2">
             <Button variant="soft" className="flex-1" onClick={() => setPlan(null)}>Cancel</Button>
             <Button className="flex-1" onClick={applyPlan} disabled={plan.records.length === 0}>Import</Button>
           </div>

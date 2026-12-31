@@ -123,6 +123,7 @@ export interface Actions {
   deleteRecords(ids: string[]): boolean;
   saveAccount(a: Account): boolean;
   deleteAccount(id: string): boolean;
+  reorderAccounts(orderedIds: string[]): boolean;
   saveCategory(c: Category): boolean;
   deleteCategory(id: string): boolean;
   resetCategories(): boolean;
@@ -280,7 +281,14 @@ export function StoreProvider({ uid: userId, mode, children }: { uid: string; mo
         });
         db.planned.forEach((p) => { if (p.accountId === id || p.toAccountId === id) tx.del('planned', p.id); });
         db.templates.forEach((t) => { if (t.accountId === id || t.toAccountId === id) tx.del('templates', t.id); });
+        if (db.settings.defaultAccountId === id) tx.setSettings({ ...db.settings, defaultAccountId: undefined });
         tx.del('accounts', id);
+      }),
+      reorderAccounts: (orderedIds) => run((tx, db) => {
+        orderedIds.forEach((id, i) => {
+          const a = db.accounts.find((x) => x.id === id);
+          if (a && a.order !== i) tx.put('accounts', { ...a, order: i });
+        });
       }),
 
       saveCategory: (c) => run((tx, db) => {

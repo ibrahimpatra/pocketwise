@@ -18,9 +18,9 @@ function applyTheme(theme: 'system' | 'light' | 'dark') {
 
 function Splash({ message, children }: { message: string; children?: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
       <div className="h-10 w-10 animate-spin rounded-full border-4 border-soft border-t-primary" aria-hidden />
-      <p className="text-sm text-muted" role="status">{message}</p>
+      <p className="text-body text-muted" role="status">{message}</p>
       {children}
     </div>
   );
@@ -42,14 +42,14 @@ function Gate() {
   if (error && !ready) {
     return (
       <Splash message={error}>
-        {mode === 'firebase' && <button className="rounded-xl bg-soft px-4 py-2 text-sm font-semibold" onClick={() => signOut()}>Sign out</button>}
+        {mode === 'firebase' && <button className="h-10 rounded-2xl bg-soft px-6 text-body font-semibold" onClick={() => signOut()}>Sign out</button>}
       </Splash>
     );
   }
   if (!ready) {
     return (
       <Splash message={stalled ? 'Still loading… check your connection and Firebase configuration.' : 'Loading your data…'}>
-        {stalled && mode === 'firebase' && <button className="rounded-xl bg-soft px-4 py-2 text-sm font-semibold" onClick={() => signOut()}>Sign out</button>}
+        {stalled && mode === 'firebase' && <button className="h-10 rounded-2xl bg-soft px-6 text-body font-semibold" onClick={() => signOut()}>Sign out</button>}
       </Splash>
     );
   }
@@ -77,9 +77,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <ToastProvider>
       <ConfirmProvider>
         <AuthProvider>
-          <div className="mx-auto min-h-dvh w-full max-w-md bg-bg">
-            <AuthGate />
-          </div>
+          <AuthGate />
         </AuthProvider>
       </ConfirmProvider>
       {children}

@@ -24,8 +24,8 @@ export function BudgetsScreen({ nav }: { nav: Nav }) {
 
   return (
     <div>
-      {db.budgets.length === 0 && <Empty icon="🎯" title="No budgets yet" hint="Set a spending limit per category, label or account and track it live." />}
-      <ul className="space-y-3">
+      {db.budgets.length === 0 && <Empty icon="target" title="No budgets yet" hint="Set a spending limit per category, label or account and track it live." />}
+      <ul className="space-y-4">
         {db.budgets.map((b) => {
           const p = budgetProgress(b, db.records, ctx, today, opts);
           const color = p.over ? 'var(--expense)' : p.pct > 80 ? 'var(--warn)' : 'var(--income)';
@@ -36,26 +36,26 @@ export function BudgetsScreen({ nav }: { nav: Nav }) {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate font-bold">{b.name}</p>
-                    <p className="truncate text-xs text-muted">{b.period} · {cats.length ? cats.join(', ') : 'All expenses'}</p>
+                    <p className="truncate text-caption text-muted">{b.period} · {cats.length ? cats.join(', ') : 'All expenses'}</p>
                   </div>
-                  <button className="text-xs font-semibold text-primary" onClick={() => setEdit(b)}>Edit</button>
+                  <button className="text-caption font-semibold text-primary" onClick={() => setEdit(b)}>Edit</button>
                 </div>
-                <div className="mb-1.5 mt-3 flex items-baseline justify-between">
-                  <span className="tabular text-lg font-bold" style={{ color }}>{fmt.money(p.spent, b.currency)}</span>
-                  <span className="tabular text-sm text-muted">of {fmt.money(b.amount, b.currency)}</span>
+                <div className="mb-2 mt-4 flex items-baseline justify-between">
+                  <span className="tabular text-body font-bold" style={{ color }}>{fmt.money(p.spent, b.currency)}</span>
+                  <span className="tabular text-caption text-muted">of {fmt.money(b.amount, b.currency)}</span>
                 </div>
                 <ProgressBar pct={p.pct} color={color} marker={p.elapsedPct} />
-                <div className="mt-2 flex justify-between text-xs text-muted">
+                <div className="mt-2 flex justify-between text-caption text-muted">
                   <span>{p.over ? `Over by ${fmt.money(-p.remaining, b.currency)}` : `${fmt.money(p.remaining, b.currency)} left`}</span>
                   <span>{p.daysLeft} day{p.daysLeft === 1 ? '' : 's'} left{p.dailyAllowed > 0 ? ` · ${fmt.money(p.dailyAllowed, b.currency)}/day` : ''}</span>
                 </div>
-                <button className="mt-2 text-xs font-semibold text-primary" onClick={() => nav.openRecords(b.categoryIds.length === 1 ? { categoryId: b.categoryIds[0] } : undefined)}>View records</button>
+                <button className="mt-2 text-caption font-semibold text-primary" onClick={() => nav.openRecords(b.categoryIds.length === 1 ? { categoryId: b.categoryIds[0] } : undefined)}>View records</button>
               </Card>
             </li>
           );
         })}
       </ul>
-      <Button className="mt-4 w-full" variant="outline" onClick={() => setEdit('new')}><Plus size={18} /> Add budget</Button>
+      <Button className="mt-4 w-full" variant="outline" onClick={() => setEdit('new')}><Plus size={24} /> Add budget</Button>
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit === 'new' ? 'New budget' : 'Edit budget'} tall>
         {edit && <BudgetForm key={edit === 'new' ? 'new' : edit.id} value={edit} onClose={() => setEdit(null)} />}
       </Sheet>
@@ -94,7 +94,7 @@ function BudgetForm({ value, onClose }: { value: Budget | 'new'; onClose: () => 
   return (
     <div>
       <Field label="Name"><Input value={name} maxLength={40} placeholder="e.g. Groceries" onChange={(e) => setName(e.target.value)} /></Field>
-      <div className="grid grid-cols-[1fr_auto] gap-3">
+      <div className="grid grid-cols-[1fr_auto] gap-4">
         <Field label="Limit"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" /></Field>
         <Field label="Currency"><Select value={currency} onChange={(e) => setCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c.code}>{c.code}</option>)}</Select></Field>
       </div>
@@ -104,7 +104,7 @@ function BudgetForm({ value, onClose }: { value: Budget | 'new'; onClose: () => 
         </Select>
       </Field>
       {period === 'custom' && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <Field label="From"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
           <Field label="To"><Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></Field>
         </div>
@@ -116,7 +116,7 @@ function BudgetForm({ value, onClose }: { value: Budget | 'new'; onClose: () => 
       <Field label="Only these accounts" hint="None selected = all accounts.">
         <div className="flex flex-wrap gap-2">{db.accounts.map((a) => <Chip key={a.id} active={accountIds.includes(a.id)} onClick={() => toggle(accountIds, a.id, setAccountIds)}>{a.icon} {a.name}</Chip>)}</div>
       </Field>
-      <div className="flex gap-2 pt-1">
+      <div className="flex gap-2 pt-2">
         {ex && <Button variant="soft" onClick={async () => { if (await confirm({ title: 'Delete budget?', confirmLabel: 'Delete', danger: true }) && actions.deleteBudget(ex.id)) { notify('Budget deleted'); onClose(); } }}><span className="text-expense">Delete</span></Button>}
         <Button className="flex-1" size="lg" onClick={save}>Save</Button>
       </div>

@@ -23,13 +23,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[100] flex flex-col items-center gap-2 px-4" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[100] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:bottom-8 md:right-8 md:items-end" aria-live="polite">
         {items.map((t) => (
           <div
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto max-w-sm rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${
-              t.kind === 'error' ? 'bg-red-600' : t.kind === 'success' ? 'bg-emerald-600' : 'bg-slate-800'
+            className={`pointer-events-auto max-w-sm rounded-2xl px-4 py-2 text-body font-medium text-white shadow-lg backdrop-blur-md ${
+              t.kind === 'error' ? 'bg-expense/95' : t.kind === 'success' ? 'bg-income/95' : 'bg-slate-800/90'
             }`}
           >
             {t.msg}

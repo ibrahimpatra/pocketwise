@@ -146,7 +146,7 @@ export function csvToImportPlan(
     if (!a) {
       a = {
         id: uid(), name: name.trim(), type: 'general', currency, initialBalance: 0, color: '#4a5fc1',
-        icon: '👛', includeInStats: true, archived: false, order: accOrder++,
+        icon: 'wallet', includeInStats: true, archived: false, order: accOrder++,
       };
       accounts.set(key, a);
       plan.newAccounts.push(a);

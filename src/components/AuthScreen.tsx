@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { Wallet } from 'lucide-react';
 import { friendlyAuthError, useAuth } from '@/data/auth';
 import { Button, Field, Input } from './ui';
 
@@ -36,34 +37,37 @@ export function AuthScreen() {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col justify-center px-6 py-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-8">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-3xl" aria-hidden>👛</div>
-        <h1 className="text-2xl font-bold">Pocketwise</h1>
-        <p className="mt-1 text-sm text-muted">Your money, in one pocket.</p>
+        <span className="glow mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-primary text-primary-fg"><Wallet size={32} /></span>
+        <h1 className="text-display font-bold">Pocketwise</h1>
+        <p className="text-body text-muted">Know where your money goes.</p>
       </div>
-      <form onSubmit={submit} noValidate>
-        <Field label="Email"><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></Field>
-        {mode !== 'reset' && (
-          <Field label="Password">
-            <Input type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Field>
-        )}
-        {error && <p role="alert" className="mb-3 rounded-xl bg-expense/10 px-3 py-2 text-sm font-medium text-expense">{error}</p>}
-        {info && <p role="status" className="mb-3 rounded-xl bg-income/10 px-3 py-2 text-sm font-medium text-income">{info}</p>}
-        <Button type="submit" size="lg" className="w-full" disabled={busy}>
-          {busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset email'}
-        </Button>
-      </form>
-      {mode !== 'reset' && (
-        <Button variant="outline" size="lg" className="mt-3 w-full" onClick={google} disabled={busy}>Continue with Google</Button>
-      )}
-      <div className="mt-6 flex flex-col items-center gap-2 text-sm">
-        {mode === 'in' && <>
-          <button className="font-semibold text-primary" onClick={() => { setMode('up'); setError(''); }}>New here? Create an account</button>
-          <button className="text-muted" onClick={() => { setMode('reset'); setError(''); }}>Forgot password?</button>
-        </>}
-        {mode !== 'in' && <button className="font-semibold text-primary" onClick={() => { setMode('in'); setError(''); setInfo(''); }}>Back to sign in</button>}
+      <div>
+        <form onSubmit={submit} noValidate className="glass-strong rounded-3xl p-6">
+          <h2 className="mb-4 text-title font-bold">{mode === 'in' ? 'Welcome back' : mode === 'up' ? 'Create your account' : 'Reset password'}</h2>
+          <Field label="Email"><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></Field>
+          {mode !== 'reset' && (
+            <Field label="Password">
+              <Input type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+          )}
+          {error && <p role="alert" className="mb-4 rounded-2xl bg-expense/10 px-4 py-2 text-body font-medium text-expense">{error}</p>}
+          {info && <p role="status" className="mb-4 rounded-2xl bg-income/10 px-4 py-2 text-body font-medium text-income">{info}</p>}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
+            {busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset email'}
+          </Button>
+          {mode !== 'reset' && (
+            <Button variant="outline" size="lg" className="mt-4 w-full" onClick={google} disabled={busy}>Continue with Google</Button>
+          )}
+        </form>
+        <div className="mt-6 flex flex-col items-center gap-2 text-body">
+          {mode === 'in' && <>
+            <button className="font-semibold text-primary" onClick={() => { setMode('up'); setError(''); }}>New here? Create an account</button>
+            <button className="text-muted" onClick={() => { setMode('reset'); setError(''); }}>Forgot password?</button>
+          </>}
+          {mode !== 'in' && <button className="font-semibold text-primary" onClick={() => { setMode('in'); setError(''); setInfo(''); }}>Back to sign in</button>}
+        </div>
       </div>
     </main>
   );
